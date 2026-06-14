@@ -6,23 +6,27 @@ namespace MorpionApi.Services
     {
         private static Dictionary<Guid, Partie> _parties = new();
 
-        public Partie CreerPartie()
+        public Partie CreerPartie(string userId)
         {
-            var partie = new Partie();
+            var partie = new Partie { UserId = userId };
             _parties[partie.Id] = partie;
             return partie;
         }
 
-        public Partie? ObtenirPartie(Guid id)
+        public Partie? ObtenirPartie(Guid id, string userId)
         {
             _parties.TryGetValue(id, out var partie);
+            if (partie == null || partie.UserId != userId) return null;
             return partie;
         }
 
-        public (Partie? partie, string? erreur) JouerCoup(Guid id, int case_)
+        public (Partie? partie, string? erreur) JouerCoup(Guid id, int case_, string userId)
         {
             if (!_parties.TryGetValue(id, out var partie))
                 return (null, "Partie introuvable");
+
+            if (partie.UserId != userId)
+                return (null, "Accès interdit");
 
             if (partie.Terminee)
                 return (partie, "La partie est déjà terminée");
